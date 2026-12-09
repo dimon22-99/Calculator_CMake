@@ -14,6 +14,10 @@
    <img width="1159" height="750" alt="image" src="https://github.com/user-attachments/assets/7728d212-9bdb-4d9e-a721-6b572a222883" />
 
    1.5 Выбираем файл Calcu;ator_CMake.txt, нажимаем Open
+
+   1.6 Далее нужно настроить пути сборки. Нужно оставить пути по умолчанию:
+   <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/6ebbb49a-b9d4-4f04-9727-b8b1c0fc30ea" />
+
 # 2. Запуск программы
    2.1 Открываем терминал Linux
 
