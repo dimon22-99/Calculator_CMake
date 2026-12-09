@@ -1,0 +1,4 @@
+# Игнорируемые файлы и папки для проекта Calculator_CMake
+
+build/
+*.txt.user

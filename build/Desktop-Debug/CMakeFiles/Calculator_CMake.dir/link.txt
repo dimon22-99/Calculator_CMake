@@ -1,1 +1,0 @@
-/usr/bin/g++ -DQT_QML_DEBUG -g CMakeFiles/Calculator_CMake.dir/Token.cpp.o CMakeFiles/Calculator_CMake.dir/main.cpp.o CMakeFiles/Calculator_CMake.dir/Token_Stream.cpp.o CMakeFiles/Calculator_CMake.dir/Function.cpp.o -o Calculator_CMake 

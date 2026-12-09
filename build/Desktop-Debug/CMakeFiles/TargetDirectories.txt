@@ -1,7 +1,0 @@
-/home/student/Qt Projects/Calculator_CMake/build/Desktop-Debug/CMakeFiles/Calculator_CMake.dir
-/home/student/Qt Projects/Calculator_CMake/build/Desktop-Debug/CMakeFiles/edit_cache.dir
-/home/student/Qt Projects/Calculator_CMake/build/Desktop-Debug/CMakeFiles/rebuild_cache.dir
-/home/student/Qt Projects/Calculator_CMake/build/Desktop-Debug/CMakeFiles/list_install_components.dir
-/home/student/Qt Projects/Calculator_CMake/build/Desktop-Debug/CMakeFiles/install.dir
-/home/student/Qt Projects/Calculator_CMake/build/Desktop-Debug/CMakeFiles/install/local.dir
-/home/student/Qt Projects/Calculator_CMake/build/Desktop-Debug/CMakeFiles/install/strip.dir
