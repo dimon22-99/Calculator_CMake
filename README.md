@@ -18,6 +18,12 @@
    1.6 Далее нужно настроить пути сборки. Нужно оставить пути по умолчанию:
    <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/6ebbb49a-b9d4-4f04-9727-b8b1c0fc30ea" />
 
+   Нажать кнопку "Configure Project". В папку проекта добавится папка build и файл CMakeLists.txt.user:
+   <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/8b83c265-a469-4481-8d9f-bd92f4f8d5c7" />
+
+   При коммите в репозиторий GIT будет их игнорировать.
+
+
 # 2. Запуск программы
    2.1 Открываем терминал Linux
 
