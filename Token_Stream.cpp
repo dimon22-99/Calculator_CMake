@@ -91,11 +91,17 @@ Token Token_Stream::get()
             }
             else
             {
-                cin.putback(ch); // возвращаем один пробел обратно в поток, чтобы корректно считать название переменной после let
-                /*if(s == declkey)
-                    return Token(let);*/ // ключевое слово let
-            
-                return Token(name, s);
+                cin.putback(ch);
+                if(ch == '=')
+                {
+                    // если имя переменной используется в операции присваивания, то вводим новый вид токена 'A'
+                    return Token(ass, s);
+                }
+                else
+                {
+                    // если имя переменной используется в выражении, то используем вид токена 'a'
+                    return Token(name, s);
+                }
             }
         }
         throw CMyException("Неправильная лексема: "s + ch);

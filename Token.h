@@ -5,10 +5,6 @@
 
 #include <string>
 
-const char number = 8;
-const char quit = 'q'; // t.kind==quit значит, что лексема t - код выхода
-const char print = ';'; // t.kind==print значит, что лексема t - код печати
-
 // Объевление класса Token, который хранит в себе лексемы выражений
 class Token
 {
@@ -18,8 +14,8 @@ public:
      * + - * / ! % =
      * (){}
      * число с плавающей точкой
-     * let ('L')
-     * quit ('q') - вывод результата и выход из программы
+     * # ('L')
+     * exit ('q') - вывод результата и выход из программы
      * print (';') - вывод результата и ввод нового выражения
     */
     char kind;
@@ -32,6 +28,6 @@ public:
     Token(char ch, std::string n) :kind(ch), name(n) {}
 };
 
-Token get_token();
+//Token get_token();
 
 #endif // TOKEN_H

@@ -5,10 +5,15 @@
 
 #include "Token.h"
 
-const char let = 'L';
-const char name = 'a';
-const char func = 'F';
-const string declkey = "#"s;
+// виды токенов
+const char number = 8;
+const char quit = 'q';            // t.kind==quit значит, что лексема t - код выхода
+const char print = ';';           // t.kind==print значит, что лексема t - код печати
+const char let = 'L';             // объявление переменной
+const char name = 'a';            // имя переменной в выражении (например, name + expression)
+const char ass = 'A';             // имя переменной в операции присваивания
+const char func = 'F';            // имя функции в выражении
+const std::string declkey = "#"s;
 
 // Объявление класса Token_Stream, который помогает считавать лексемы выражений из входного потока
 class Token_Stream

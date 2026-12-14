@@ -71,6 +71,9 @@
  * Объявление
  *     "let " Переменная "=" Выражение
  *     
+ * Присваивание
+ *     Переменная = Выражение
+ *     
  * Число:
  *     литерал_с_плавающей_точкой
  *     
@@ -88,9 +91,6 @@ Token_Stream ts;
 
 const string prompt = "> "s; // Приглашение ко вводу
 const string result = "= "s; // Используется для указания на то, что далее следует результат
-//const char let = 'L';
-//const char name = 'a';
-//const string declkey = "let"s;
 
 vector<Variable> var_table;
 
@@ -104,17 +104,17 @@ double get_value(string s) // возвращает значение переме
     throw CMyException("get: неопределённая переменная " + s);
 }
 
-void set_value(string s, double d) // присваивает объекту класса Variable с именем s значение d
+double set_value(string s, double d) // присваивает объекту класса Variable с именем s значение d
 {
     for(int i = 0; i < var_table.size(); ++i)
     {
         if(var_table[i].name == s)
         {
             var_table[i].value = d;
-            return;
+            return var_table[i].value;
         }
     }
-    std::runtime_error("set: неопределённая переменная "s + s);
+    throw CMyException("set: неопределённая переменная "s + s);
 }
 
 bool is_declared(string var) // есть ли переменная var в векторе var_table?
@@ -187,7 +187,7 @@ double primary();
 double term()
 {
     double left = primary();
-    Token t = ts.get(); //get_token();
+    Token t = ts.get();
     
     while(true)
     {
@@ -225,7 +225,7 @@ double term()
             return left;
         }
         
-        t = ts.get(); //get_token();
+        t = ts.get();
     }
 }
 
@@ -233,7 +233,7 @@ double term()
 double expression()
 {
     double left = term();
-    Token t = ts.get(); //get_token();
+    Token t = ts.get();
     while(true)
     {
         switch(t.kind)
@@ -248,10 +248,11 @@ double expression()
             ts.putback(t);
             return left;
         }
-        t = ts.get(); //get_token();
+        t = ts.get();
     }
 }
 
+// параметры функции
 vector<double> parameters()
 {
     vector<double> res;
@@ -275,6 +276,7 @@ vector<double> parameters()
     return res;
 }
 
+// функция
 double function(string name)
 {
     Token t = ts.get();
@@ -294,7 +296,7 @@ double function(string name)
 // первичное выражение (операторы (), {}, унарные +, -, число и наименование переменной)
 double primary()
 {
-    Token t = ts.get(); //get_token();
+    Token t = ts.get();
     char ch = t.kind;
     switch(ch)
     {
@@ -302,7 +304,7 @@ double primary()
     case '{':
         {
             double d = expression();
-            t = ts.get(); //get_token();
+            t = ts.get();
             if(ch == '(' && t.kind != ')')
                 throw CMyException("Отсутствует ')'"s);
             if(ch == '{' && t.kind != '}')
@@ -322,7 +324,7 @@ double primary()
     case func:
         return function(t.name);
     default:
-        throw CMyException("Ожидалось первичное выражение"s);
+        throw CMyException("Ожидалось первичное выражение: "s + t.name);
     }
 }
 
@@ -334,7 +336,7 @@ double declaration()
 // заданным "выражением"
 {
     Token t = ts.get();
-    if(t.kind != name)
+    if(t.kind != ass)
         throw CMyException("в объявлении ожидается переменная name"s);
     
     string var_name = t.name;
@@ -352,21 +354,45 @@ double declaration()
     return d;
 }
 
+// присваивание
+double assignment(string name)
+{
+    //Token t = ts.get();
+    /*if(t.kind == name)
+    {
+        Token t1 = ts.get();
+        if(t1.kind == '=')
+        {*/
+            double d = expression();
+            return set_value(name, d);
+        /*}
+        throw CMyException("Отсутствует оператор ="s);
+    }
+    throw CMyException("Токен "s + t.name + " должен быть переменной"s);*/
+}
+
 // выражение с переменными
 double statement()
 {
     Token t = ts.get();
     switch(t.kind)
     {
+    // ключевое слово объявления переменной
     case let:
         return declaration();
-    /*case name:
-        ts.putback(t);
-        return recalc_var();*/
-    default:
-        ts.putback(t);
-        return expression();
+    case ass:
+    {
+        Token t1 = ts.get();
+        return assignment(t.name);
     }
+    /*default:
+        ts.putback(t);
+        return expression();*/
+    }
+    
+    
+    ts.putback(t);
+    return expression();
 }
 
 void calculate() // цикл вычисления выражения
@@ -391,7 +417,7 @@ void calculate() // цикл вычисления выражения
 
             ts.putback(t);
 
-            cout << result << statement()/*expression()*/ << '\n'; // вывод результата
+            cout << result << statement() << '\n'; // вывод результата
             cin.clear();
             cin.ignore();
         }
