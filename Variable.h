@@ -15,7 +15,14 @@ public:
     string name;
     double value;
     
-    Variable(string n, double v): name(n), value(v){}
+    Variable(string n, double v, bool IsConst_ = false): name(n), value(v), isConst(IsConst_){}
+    bool IsConst()
+    {
+        return isConst;
+    }
+    
+private:
+    bool isConst;
 };
 
 #endif // VARIABLE_H

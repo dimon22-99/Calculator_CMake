@@ -46,6 +46,7 @@
  *     Терм * Первичное выражение
  *     Терм / Первичное выражение
  *     Терм % Первичное выражение
+ *     Первичное выражение = Выражение
  *     !Терм
  *     
  * Первичное выражение:
@@ -57,11 +58,11 @@
  *     + Первичное выражение
  *     
  * Вызов_функции
- *     Имя_функции "(" Параметры ")"
+ *     Имя_функции ( Параметры )
  *     
  * Параметры
  *     Параметр
- *     Параметр "," Параметры
+ *     Параметр , Параметры
  *     
  * Параметр
  *     Выражение
@@ -70,7 +71,10 @@
  *     Имя
  *     
  * Объявление
- *     "let " Переменная "=" Выражение
+ *     let Переменная = Выражение
+ *     # Переменная = Выражение
+ *     const Константа = Выражение
+ *     
  *     
  * Присваивание
  *     Переменная = Выражение
@@ -111,6 +115,9 @@ double set_value(string s, double d) // присваивает объекту к
     {
         if(var_table[i].name == s)
         {
+            if(var_table[i].IsConst())
+                throw CMyException("Переопределение значения константы "s + s + " запрещено"s);
+            
             var_table[i].value = d;
             return var_table[i].value;
         }
@@ -129,7 +136,7 @@ bool is_declared(string var) // есть ли переменная var в век
     return false;
 }
 
-double define_name(string var, double val) // добавляем пару (var, val) в вектор var_table
+double define_name(string var, double val, bool isConst) // добавляем пару (var, val) в вектор var_table
 {
     // Проверяем имя переменной на корректность
     if(var[0] >= '0' && var[0] <= '9')
@@ -144,10 +151,10 @@ double define_name(string var, double val) // добавляем пару (var, 
     }
     
     //Если переменная с таким именем уже определена, то переопределяем её значение, иначе добавляем новую переменную
-    if(is_declared(var))
-        set_value(var, val);
+    if(!is_declared(var))
+        var_table.push_back(Variable(var, val, isConst));
     else
-        var_table.push_back(Variable(var, val));
+        throw CMyException("Переменная "s + var + " уже была объявлена ранее"s);
     
     return val;
 }
@@ -182,12 +189,24 @@ double factorial(double left) // вычислить факториал числ�
     return left;
 }
 
-double primary();
+Token primary();
+double expression();
 
-// Терм (операторы *, /, %)
+// присваивание
+double assignment(Token t)
+{
+    if(t.kind != name)
+        throw CMyException("Неверное присваивание"s);
+    
+    double d = expression();
+    return set_value(t.name, d);
+}
+
+// Терм (операторы *, /, %, !, =)
 double term()
 {
-    double left = primary();
+    Token t1 = primary();
+    double left = t1.value;
     Token t = ts.get();
     
     while(true)
@@ -195,11 +214,15 @@ double term()
         switch (t.kind)
         {
         case '*':
-            left *= primary();
-            break;
+        {
+            Token t2 = primary();
+            left *= t2.value;
+        }
+        break;
         case '/':
         {
-            double d = primary();
+            Token t2 = primary();
+            double d = t2.value;
             if(d == 0)
                 throw CMyException("Деление на нуль"s);
             
@@ -208,19 +231,22 @@ double term()
         }
         case '%':
         {
-            double d = primary();
+            Token t2 = primary();
+            double d = t2.value;
             int i1 = int(left);
             if(i1 != left)
-                throw std::runtime_error("Левый операнд % не целое число");
+                throw CMyException("Левый операнд % не целое число"s);
             int i2 = int(d);
             if(i2 != d)
-                throw std::runtime_error("Правый операнд % не целое число");
+                throw CMyException("Правый операнд % не целое число"s);
             if(i2 == 0)
-                throw std::runtime_error("%: деление на нуль");
+                throw CMyException("%: деление на нуль"s);
             left = i1 % i2;
             t = ts.get();
             break;
         }
+        case '=':
+            return assignment(t1);
         default:
             ts.putback(t);
             return left;
@@ -295,7 +321,7 @@ double function(string name)
 }
 
 // первичное выражение (операторы (), {}, унарные +, -, число и наименование переменной)
-double primary()
+Token primary()
 {
     Token t = ts.get();
     char ch = t.kind;
@@ -310,34 +336,45 @@ double primary()
                 throw CMyException("Отсутствует ')'"s);
             if(ch == '{' && t.kind != '}')
                 throw CMyException("Отсутствует '}'"s);
-            return d;
+            t.value = d;
+            return t;
         }
     case number: // number обозначает число
-        return t.value; // возвращаем число
+        return t; // возвращаем число
     case '-':
-        return -primary();
+    {
+        Token t1 = primary();
+        t1.value = -t1.value;
+        return t1;
+    }
     case '+':
         return primary();
     case name:
-        return get_value(t.name);
+        t.value = get_value(t.name);
+        return t;
     case '!':
-        return factorial(primary());
+    {
+        Token t1 = primary();
+        t.value = factorial(t1.value);
+        return t;
+    }
     case func:
-        return function(t.name);
+        t.value = function(t.name);
+        return t;
     default:
         throw CMyException("Ожидалось первичное выражение: "s + t.name);
     }
 }
 
 // объявление и инициализация переменной
-double declaration()
+double declaration(bool isConst)
 // предполагается, что мы можем выделить ключевое слово "let"
 // обработка: name = выражение
 // объявляется переменная с именем "name" с начальным значением,
 // заданным "выражением"
 {
     Token t = ts.get();
-    if(t.kind != ass)
+    if(t.kind != name/*ass*/)
         throw CMyException("в объявлении ожидается переменная name"s);
     
     string var_name = t.name;
@@ -350,26 +387,9 @@ double declaration()
     }
     
     double d = expression();
-    define_name(var_name, d);
+    define_name(var_name, d, isConst);
     
     return d;
-}
-
-// присваивание
-double assignment(string name)
-{
-    //Token t = ts.get();
-    /*if(t.kind == name)
-    {
-        Token t1 = ts.get();
-        if(t1.kind == '=')
-        {*/
-            double d = expression();
-            return set_value(name, d);
-        /*}
-        throw CMyException("Отсутствует оператор ="s);
-    }
-    throw CMyException("Токен "s + t.name + " должен быть переменной"s);*/
 }
 
 // выражение с переменными
@@ -380,20 +400,13 @@ double statement()
     {
     // ключевое слово объявления переменной
     case let:
-        return declaration();
-    case ass:
-    {
-        Token t1 = ts.get();
-        return assignment(t.name);
-    }
-    /*default:
+        return declaration(false);
+    case cnst:
+        return declaration(true);
+    default:
         ts.putback(t);
-        return expression();*/
+        return expression();
     }
-    
-    
-    ts.putback(t);
-    return expression();
 }
 
 void calculate() // цикл вычисления выражения
@@ -464,9 +477,9 @@ int main()
     try
     {
         //предопределённые имена:
-        define_name("pi"s, PI);
-        define_name("e"s, E);
-        define_name("k"s, k);
+        define_name("pi"s, PI, true);
+        define_name("e"s, E, true);
+        define_name("k"s, k, true);
         Function *f1 = AddFunction("sqrt"s, Sqrt);
         f1->AddParam("a");
         
