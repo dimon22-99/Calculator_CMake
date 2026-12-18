@@ -14,7 +14,9 @@ add_executable(Calculator_CMake
    
    Function.cpp
    main.cpp
-   Token_Stream.cpp)
+   Token_Stream.cpp
+   Symbol_table.h
+   Symbol_table.cpp)
 
 include(GNUInstallDirs)
 install(TARGETS Calculator_CMake

@@ -7,7 +7,8 @@
 #include "Token.h"
 #include "MyException.h"
 #include "Token_Stream.h"
-#include "Variable.h"
+//#include "Variable.h"
+#include "Symbol_table.h"
 #include "Function.h"
 
 /*
@@ -97,67 +98,8 @@ Token_Stream ts;
 const string prompt = "> "s; // Приглашение ко вводу
 const string result = "= "s; // Используется для указания на то, что далее следует результат
 
-vector<Variable> var_table;
-
-double get_value(string s) // возвращает значение переменной с именем s
-{
-    for(int i = 0; i < var_table.size(); ++i)
-    {
-        if(var_table[i].name == s)
-            return var_table[i].value;
-    }
-    throw CMyException("get: неопределённая переменная " + s);
-}
-
-double set_value(string s, double d) // присваивает объекту класса Variable с именем s значение d
-{
-    for(int i = 0; i < var_table.size(); ++i)
-    {
-        if(var_table[i].name == s)
-        {
-            if(var_table[i].IsConst())
-                throw CMyException("Переопределение значения константы "s + s + " запрещено"s);
-            
-            var_table[i].value = d;
-            return var_table[i].value;
-        }
-    }
-    throw CMyException("set: неопределённая переменная "s + s);
-}
-
-bool is_declared(string var) // есть ли переменная var в векторе var_table?
-{
-    for(int i = 0; i < var_table.size(); ++i)
-    {
-        if(var_table[i].name == var)
-            return true;
-    }
-    
-    return false;
-}
-
-double define_name(string var, double val, bool isConst) // добавляем пару (var, val) в вектор var_table
-{
-    // Проверяем имя переменной на корректность
-    if(var[0] >= '0' && var[0] <= '9')
-        throw CMyException("Имя переменной на может начинаться с цифры"s);
-    
-    for(char ch : var)
-    {
-        char ch1 = 'a';
-        char ch2 = 'Z';
-        if((ch < '0' || ch > '9') && (ch < 'a' || ch > 'z') && (ch < 'A' || ch > 'Z') && ch != '_')
-            throw CMyException("Имя переменной должно содержать только латинские буквы, цифры и символ '_'"s);
-    }
-    
-    //Если переменная с таким именем уже определена, то переопределяем её значение, иначе добавляем новую переменную
-    if(!is_declared(var))
-        var_table.push_back(Variable(var, val, isConst));
-    else
-        throw CMyException("Переменная "s + var + " уже была объявлена ранее"s);
-    
-    return val;
-}
+//vector<Variable> var_table;
+Symbol_table sym_table;
 
 void clean_up_mess() // очистить сообщения
 {
@@ -199,7 +141,7 @@ double assignment(Token t)
         throw CMyException("Неверное присваивание"s);
     
     double d = expression();
-    return set_value(t.name, d);
+    return sym_table.set(t.name, d);
 }
 
 // Терм (операторы *, /, %, !, =)
@@ -350,7 +292,7 @@ Token primary()
     case '+':
         return primary();
     case name:
-        t.value = get_value(t.name);
+        t.value = sym_table.get(t.name);
         return t;
     case '!':
     {
@@ -387,7 +329,7 @@ double declaration(bool isConst)
     }
     
     double d = expression();
-    define_name(var_name, d, isConst);
+    sym_table.define(var_name, d, isConst);
     
     return d;
 }
@@ -477,9 +419,9 @@ int main()
     try
     {
         //предопределённые имена:
-        define_name("pi"s, PI, true);
-        define_name("e"s, E, true);
-        define_name("k"s, k, true);
+        sym_table.define("pi"s, PI, true);
+        sym_table.define("e"s, E, true);
+        sym_table.define("k"s, k, true);
         Function *f1 = AddFunction("sqrt"s, Sqrt);
         f1->AddParam("a");
         
