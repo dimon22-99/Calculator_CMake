@@ -70,8 +70,8 @@ Token Token_Stream::get()
             s += ch;
             while(cin.get(ch) && (isalpha(ch) || isdigit(ch) || ch == '_'))
                 s += ch;
-            //cin.putback(ch);
             
+            // обработка ключевых слов:
             /*************************************************************/
             // Задание 12
             if(s == "exit"s)
@@ -82,9 +82,10 @@ Token Token_Stream::get()
             /*************************************************************/
             
             if(s == declconst)
-            {
                 return Token(cnst);
-            }
+            
+            if(s == declkey_let)
+                return Token(let);
             
             while(isspace(ch)) // считываем все пробелы после ключевого слова let или названия переменной/функции
                 cin.get(ch);

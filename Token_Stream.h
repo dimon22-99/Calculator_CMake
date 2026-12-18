@@ -14,6 +14,7 @@ const char name = 'a';            // имя переменной в выраже
 const char func = 'F';            // имя функции в выражении
 const char cnst = 'c';            // объявление константы
 const std::string declkey = "#"s; // объявление переменной
+const std::string declkey_let = "let"s; // объявление переменной
 const std::string declconst = "const"s;// объявление константы
 
 // Объявление класса Token_Stream, который помогает считавать лексемы выражений из входного потока
