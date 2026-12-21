@@ -13,7 +13,7 @@ Token_Stream::Token_Stream():full(false), buffer(0)
 {
 }
 
-// возвращает лексему
+// возвращает лексему в поток
 void Token_Stream::putback(Token t)
 {
     if(full)
@@ -32,11 +32,16 @@ Token Token_Stream::get()
     }
     
     char ch;
-    cin >> ch; // Перевод: "оператор >> игнорирует разделители: пробелы, переход на новую строку, табуляцию и пр."
+    //cin >> ch; // Перевод: "оператор >> игнорирует разделители: пробелы, переход на новую строку, табуляцию и пр."
+    ch = cin.get();
+    while(isspace(ch) && ch != '\n')
+        ch = cin.get();
     
     switch(ch)
     {
-    case print:
+    case '\n':
+        return Token(print);
+    //case print:
     //case quit:
     case '(':
     case ')':

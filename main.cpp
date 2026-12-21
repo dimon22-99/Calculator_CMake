@@ -375,7 +375,7 @@ void calculate() // цикл вычисления выражения
 
             cout << result << statement() << '\n'; // вывод результата
             cin.clear();
-            cin.ignore();
+            //cin.ignore();
         }
         catch(exception& e)
         {
