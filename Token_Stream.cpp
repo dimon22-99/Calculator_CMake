@@ -41,6 +41,9 @@ Token Token_Stream::get()
     {
     case '\n':
         return Token(print);
+    case help:
+    case HLP:
+        return Token(help);
     //case print:
     //case quit:
     case '(':
@@ -92,8 +95,8 @@ Token Token_Stream::get()
             if(s == declkey_let)
                 return Token(let);
             
-            while(isspace(ch)) // считываем все пробелы после ключевого слова let или названия переменной/функции
-                cin.get(ch);
+            while(isspace(ch) && ch != '\n') // считываем все пробелы после ключевого слова let или названия переменной/функции
+                ch = cin.get();
             
             if(ch == '(')
             {

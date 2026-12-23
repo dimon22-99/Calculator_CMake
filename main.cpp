@@ -3,6 +3,7 @@
 #include <cmath>
 #include <climits>
 #include <vector>
+#include <fstream>
 
 #include "Token.h"
 #include "MyException.h"
@@ -351,6 +352,34 @@ double statement()
     }
 }
 
+// строка справки из help.txt
+string helpStr;
+
+// прочитать справку из файла help.txt
+void ReadHelp()
+{
+    try
+    {
+        ifstream ifs;
+        ifs.open("../../help.txt"s, ios_base::in);
+        if(!ifs.is_open())
+            throw CMyException("Невозможно открыть файл справки help.txt"s);
+        
+        while(ifs)
+        {
+            char ch;
+            ch = ifs.get();
+            helpStr += ch;
+        }
+        
+        ifs.close();
+    }
+    catch(...)
+    {
+        cout << "Невозможно открыть файл справки help.txt" << endl;
+    }
+}
+
 void calculate() // цикл вычисления выражения
 {
     while(cin)
@@ -359,22 +388,28 @@ void calculate() // цикл вычисления выражения
         {
             cout << prompt; // приглашение к вводу
             Token t = ts.get();
-
+                
             while(t.kind == print)
                 t = ts.get();
 
             if(t.kind == quit)
             {
-                char ch;
-                cout << "Введите любой символ для выхода: ";
-                cin >> ch;
+                //char ch;
+                //cout << "Введите любой символ для выхода: " << endl;
+                //cin >> ch;
                 break;
+            }
+            
+            if(t.kind == help)
+            {
+                cout << helpStr << endl;
+                continue;
             }
 
             ts.putback(t);
 
-            cout << result << statement() << '\n'; // вывод результата
-            cin.clear();
+            cout << result << statement() << endl; // вывод результата
+            //cin.clear();
             //cin.ignore();
         }
         catch(exception& e)
@@ -418,6 +453,8 @@ int main()
 {
     try
     {
+        ReadHelp();
+        
         //предопределённые имена:
         sym_table.define("pi"s, PI, true);
         sym_table.define("e"s, E, true);
