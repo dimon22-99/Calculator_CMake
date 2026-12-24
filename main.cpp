@@ -4,6 +4,7 @@
 #include <climits>
 #include <vector>
 #include <fstream>
+#include <filesystem>
 
 #include "Token.h"
 #include "MyException.h"
@@ -356,12 +357,13 @@ double statement()
 string helpStr;
 
 // прочитать справку из файла help.txt
-void ReadHelp()
+void ReadHelp(string hlpAddr)
 {
     try
     {
         ifstream ifs;
-        ifs.open("../../help.txt"s, ios_base::in);
+        cout << hlpAddr << endl;
+        ifs.open(hlpAddr + "/help.txt"s, ios_base::in);
         if(!ifs.is_open())
             throw CMyException("Невозможно открыть файл справки help.txt"s);
         
@@ -453,7 +455,8 @@ int main()
 {
     try
     {
-        ReadHelp();
+        string hlpAddr = std::filesystem::current_path().string();
+        ReadHelp(hlpAddr);
         
         //предопределённые имена:
         sym_table.define("pi"s, PI, true);
